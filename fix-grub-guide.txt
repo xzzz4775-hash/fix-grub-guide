@@ -1,0 +1,63 @@
+Fixing GRUB Bootloader
+
+Steps to Repair GRUB
+
+1.  Mount the root partition
+
+        mount /dev/sdXY /mnt
+
+    Replace sdXY with your root partition (example: /dev/sda2).
+
+2.  Mount the boot partition
+
+    -   If your system uses GPT/UEFI:
+
+            mount /dev/sdXZ /mnt/boot/efi
+
+    -   If your system uses MBR/Legacy:
+
+            mount /dev/sdXZ /mnt/boot
+
+        Replace sdXZ with the correct boot partition.
+
+3.  Mount system folders to the root partition
+
+        mount --bind /proc /mnt/proc
+        mount --bind /sys  /mnt/sys
+        mount --bind /dev  /mnt/dev
+        mount --bind /dev/pts /mnt/dev/pts
+        mount --bind /run /mnt/run
+
+4.  (Optional) Copy DNS configuration
+    To use the internet inside chroot:
+
+        cp /etc/resolv.conf /mnt/etc/resolv.conf
+
+5.  Chroot into the system
+
+        chroot /mnt
+
+6.  Update the system & packages
+    Make sure everything is up to date before reinstalling GRUB:
+
+        apt update && apt upgrade   # (Debian/Ubuntu)
+        pacman -Syu                 # (Arch Linux)
+        dnf update                  # (Fedora)
+
+7.  Reinstall & configure GRUB
+
+        grub-install --efi-directory=/boot/efi
+        grub-mkconfig -o /boot/grub/grub.cfg
+
+    ⚠️ Make sure /boot/grub/grub.cfg exists after running the command.
+
+8.  Exit & unmount everything
+
+        exit
+        umount -R /mnt
+        reboot
+
+9.  If GRUB entry doesn’t show up in BIOS
+
+    -   Some BIOS allow you to manually add a boot entry for GRUB/EFI.
+    -   Check your BIOS/UEFI settings.
